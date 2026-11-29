@@ -144,7 +144,11 @@ namespace DownloaderPlus
             HttpListenerContext context = null;
             try
             {
-                context = await listener.GetContextAsync();
+                var callbackTask = listener.GetContextAsync();
+                var timeoutTask = Task.Delay(TimeSpan.FromMinutes(5));
+                if (await Task.WhenAny(callbackTask, timeoutTask) != callbackTask)
+                    throw new TimeoutException("Авторизация Spotify не завершилась за 5 минут. Попробуй снова.");
+                context = await callbackTask;
                 string returnedState = context.Request.QueryString["state"];
                 string code = context.Request.QueryString["code"];
                 string error = context.Request.QueryString["error"];
