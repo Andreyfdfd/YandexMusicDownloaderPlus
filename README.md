@@ -148,3 +148,8 @@ python -m tools.backends.music_recovery.search_cli --title "Название" --
 - tools/backends — независимый API backend, CLI-мост и сведения о лицензии.
 - installer — Inno Setup и воспроизводимый Windows build.
 - .github/workflows/release-windows-installer.yml — Windows CI и публикация релиза.
+
+
+### Multi-source recovery search (draft feature branch)
+
+The draft `feature/multi-source-recovery` branch adds metadata candidate search in Jamendo and Audius for failed tracks. This is a search-and-review workflow only; automatic alternative-source downloading is not implemented in this milestone.
