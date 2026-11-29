@@ -16,9 +16,10 @@ class ProviderError(RuntimeError):
 def search(query, api_key=None, limit=20, timeout=20):
     api_key = api_key or os.environ.get("YMDPLUS_AUDIUS_API_KEY")
     params = {"query": query, "limit": max(1, min(int(limit), 50))}
+    headers = {"User-Agent": "YandexMusicDownloaderPlus/0.4"}
     if api_key:
-        params["api_key"] = api_key
-    request = Request(API + "?" + urlencode(params), headers={"User-Agent": "YandexMusicDownloaderPlus/0.4"})
+        headers["x-api-key"] = api_key
+    request = Request(API + "?" + urlencode(params), headers=headers)
     try:
         with urlopen(request, timeout=timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
