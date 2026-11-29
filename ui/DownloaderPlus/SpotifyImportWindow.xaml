@@ -24,10 +24,11 @@
                 <TextBlock Text="Создай собственное приложение в Spotify Developer Dashboard, скопируй Client ID и добавь Redirect URI http://127.0.0.1 (без localhost). В режиме Development владелец приложения должен иметь Premium; ограничения Spotify могут запрещать получение содержимого чужих плейлистов."
                            Foreground="#B6C2D3" TextWrapping="Wrap" Margin="0,6,0,12"/>
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBox x:Name="ClientIdBox" Height="38" VerticalContentAlignment="Center" ToolTip="Spotify Client ID"/>
                     <Button Grid.Column="1" Content="Сохранить Client ID" Click="SaveClientId_Click" Margin="8,0,0,0" Padding="14,6"/>
                     <Button Grid.Column="2" Content="Авторизовать Spotify" Click="Authorize_Click" Margin="8,0,0,0" Padding="14,6"/>
+                    <Button Grid.Column="3" Content="Отвязать" Click="Disconnect_Click" Margin="8,0,0,0" Padding="14,6"/>
                 </Grid>
             </StackPanel>
         </Border>
