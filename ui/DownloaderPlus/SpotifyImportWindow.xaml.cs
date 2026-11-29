@@ -446,8 +446,7 @@ namespace DownloaderPlus
     [DataContract]
     public sealed class SpotifyPlaylistItem
     {
-        [DataMember(Name = "item")] public SpotifyTrack TrackItem { get; set; }
-        public SpotifyTrack Item { get { return TrackItem; } set { TrackItem = value; } }
+        [DataMember(Name = "item")] public SpotifyTrack Item { get; set; }
     }
 
     [DataContract]
