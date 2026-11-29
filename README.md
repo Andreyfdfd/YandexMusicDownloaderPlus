@@ -153,3 +153,25 @@ python -m tools.backends.music_recovery.search_cli --title "Название" --
 ### Multi-source recovery search (draft feature branch)
 
 The draft `feature/multi-source-recovery` branch adds metadata candidate search in Jamendo and Audius for failed tracks. This is a search-and-review workflow only; automatic alternative-source downloading is not implemented in this milestone.
+
+
+## Spotify Importer (preview)
+
+A separate WPF window is available from the left navigation. The first implementation milestone imports playlist metadata only and exports it to JSON or CSV; it does not download Spotify audio and does not yet automatically map imported items to Yandex Music.
+
+### Setup
+
+1. Open Spotify Developer Dashboard and create your own Web API app.
+2. Copy the **Client ID** (the app does not ask for or store a Client Secret).
+3. In the app settings, add the Redirect URI `http://127.0.0.1` (not `localhost`).
+4. Open Downloader Plus → **Spotify Importer**, enter the Client ID and save it.
+5. Press **Authorize Spotify** and approve the requested read-only playlist permissions in your browser.
+6. Paste a Spotify playlist link and import. Export the list to JSON or CSV when finished.
+
+OAuth uses Authorization Code with PKCE and a local loopback callback. Client ID and refresh token are encrypted with Windows DPAPI for the current Windows user. The access token stays in memory while the importer window is open. No Spotify credentials are committed to the repository.
+
+### Current Spotify API restrictions
+
+Spotify Development Mode currently requires the app owner to have Premium and limits the app to five authorized users. Playlist item access through the Web API is limited to playlists the authorized user owns or collaborates on; other playlists may return metadata without items or a permission error. The importer displays a clear error rather than attempting an unofficial workaround. API rate limiting (HTTP 429) is surfaced for retry later.
+
+See the official Spotify migration guide for current API restrictions and changes: https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide
