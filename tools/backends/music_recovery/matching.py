@@ -8,7 +8,7 @@ _VARIANTS = {"live", "remix", "remastered", "instrumental", "karaoke", "cover", 
 
 def normalize(value):
     value = (value or "").casefold().replace("&", " and ")
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 
