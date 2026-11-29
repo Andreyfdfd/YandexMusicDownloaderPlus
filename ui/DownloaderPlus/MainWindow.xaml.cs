@@ -494,7 +494,7 @@ namespace DownloaderPlus
             var info = new ProcessStartInfo
             {
                 FileName = python,
-                Arguments = "-c " + QuoteArgument("import os,sys,runpy;sys.path.insert(0,os.environ['YMDPLUS_APP_ROOT']);sys.argv=sys.argv[1:];runpy.run_module('tools.backends.music_recovery.search_cli',run_name='__main__')") +
+                Arguments = "-c " + QuoteArgument("import os,sys,runpy;sys.path.insert(0,os.environ['YMDPLUS_APP_ROOT']);runpy.run_module('tools.backends.music_recovery.search_cli',run_name='__main__')") +
                     " --title " + QuoteArgument(title) +
                     " --artists " + QuoteArgument(artists) + " --album " + QuoteArgument(album),
                 WorkingDirectory = applicationRoot,
