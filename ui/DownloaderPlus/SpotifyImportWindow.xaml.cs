@@ -205,30 +205,35 @@ namespace DownloaderPlus
         private async Task<Dictionary<string, object>> ApiGetAsync(string url)
         {
             if (string.IsNullOrWhiteSpace(_accessToken)) _accessToken = await RefreshAccessTokenAsync();
-            using (var request = new HttpRequestMessage(HttpMethod.Get, url))
+            bool refreshed = false;
+            for (int attempt = 0; attempt < 4; attempt++)
             {
-                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accessToken);
-                using (var response = await Http.SendAsync(request))
+                using (var request = new HttpRequestMessage(HttpMethod.Get, url))
                 {
-                    string body = await response.Content.ReadAsStringAsync();
-                    if (response.StatusCode == HttpStatusCode.Unauthorized)
+                    request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accessToken);
+                    using (var response = await Http.SendAsync(request))
                     {
-                        _accessToken = await RefreshAccessTokenAsync();
-                        using (var retryRequest = new HttpRequestMessage(HttpMethod.Get, url))
+                        string body = await response.Content.ReadAsStringAsync();
+                        if (response.StatusCode == HttpStatusCode.Unauthorized && !refreshed)
                         {
-                            retryRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accessToken);
-                            using (var retry = await Http.SendAsync(retryRequest))
-                            {
-                                body = await retry.Content.ReadAsStringAsync();
-                                if (!retry.IsSuccessStatusCode) throw ApiError(retry.StatusCode, body);
-                            }
+                            _accessToken = await RefreshAccessTokenAsync();
+                            refreshed = true;
+                            continue;
                         }
+                        if ((int)response.StatusCode == 429 && attempt < 3)
+                        {
+                            int waitSeconds = 2 << attempt;
+                            if (response.Headers.RetryAfter != null && response.Headers.RetryAfter.Delta.HasValue)
+                                waitSeconds = (int)Math.Max(1, Math.Min(60, response.Headers.RetryAfter.Delta.Value.TotalSeconds));
+                            await Task.Delay(TimeSpan.FromSeconds(waitSeconds));
+                            continue;
+                        }
+                        if (!response.IsSuccessStatusCode) throw ApiError(response.StatusCode, body);
+                        return json.Deserialize<Dictionary<string, object>>(body);
                     }
-                    else if (!response.IsSuccessStatusCode)
-                        throw ApiError(response.StatusCode, body);
-                    return json.Deserialize<Dictionary<string, object>>(body);
                 }
             }
+            throw new InvalidOperationException("Spotify API повторно ограничил запросы. Подожди немного и попробуй снова.");
         }
 
         private static Exception ApiError(HttpStatusCode code, string body)
