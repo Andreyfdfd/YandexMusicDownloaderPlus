@@ -33,7 +33,7 @@ def search(query, api_key=None, limit=20, timeout=20):
         result.append(Candidate(
             provider="Audius", provider_id=str(track.get("id", "")),
             title=track.get("title", ""), artists=(track.get("user") or {}).get("name", ""),
-            duration_seconds=track.get("duration"), url=permalink,
+            duration_seconds=track.get("duration"), isrc=track.get("isrc", ""), url=permalink,
             download_url=(f"https://api.audius.co/v1/tracks/{track.get('id')}/download" if downloadable else ""),
             download_allowed=downloadable, artwork_url=(track.get("artwork") or {}).get("150x150", ""),
         ))
