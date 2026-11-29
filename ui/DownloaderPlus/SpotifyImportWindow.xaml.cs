@@ -90,6 +90,21 @@ namespace DownloaderPlus
             }
         }
 
+        private void Disconnect_Click(object sender, RoutedEventArgs e)
+        {
+            refreshToken = null;
+            _accessToken = null;
+            try
+            {
+                SaveProtectedSettings();
+                StatusText.Text = "Spotify отключён. Refresh token удалён; Client ID оставлен для повторной настройки.";
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = "Не удалось удалить Spotify-авторизацию: " + ex.Message;
+            }
+        }
+
         private async void Authorize_Click(object sender, RoutedEventArgs e)
         {
             clientId = ClientIdBox.Text.Trim();
