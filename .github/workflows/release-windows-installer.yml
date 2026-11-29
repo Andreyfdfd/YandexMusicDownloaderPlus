@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - release/windows-installer-preview
+      - feature/installer-in-place-upgrade
   workflow_dispatch:
 
 permissions:
