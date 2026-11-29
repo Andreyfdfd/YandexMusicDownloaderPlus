@@ -347,9 +347,9 @@ namespace DownloaderPlus
         private void ExportJson_Click(object sender, RoutedEventArgs e)
         {
             if (tracks.Count == 0) { StatusText.Text = "Сначала импортируй плейлист."; return; }
-            var dialog = new SaveFileDialog { Filter = "JSON files (*.json)|*.json", FileName = SafeFileName(currentPlaylistName) + ".spotify.json" };
+            var dialog = new SaveFileDialog { Filter = "JSON files (*.json)|*.json", DefaultExt = ".json", AddExtension = true, FileName = SafeFileName(currentPlaylistName) + ".spotify.json" };
             if (dialog.ShowDialog(this) != true) return;
-            var payload = new Dictionary<string, object> { { "source", "Spotify" }, { "playlist", currentPlaylistName }, { "exported_at_utc", DateTime.UtcNow.ToString("o") }, { "tracks", tracks.ToList() } };
+            var payload = new Dictionary<string, object> { { "source", "Spotify" }, { "playlist", currentPlaylistName }, { "exported_at_utc", DateTime.UtcNow.ToString("o") }, { "playlist_url", PlaylistUrlBox.Text.Trim() }, { "tracks", tracks.ToList() } };
             File.WriteAllText(dialog.FileName, json.Serialize(payload), new UTF8Encoding(true));
             StatusText.Text = "JSON экспортирован: " + dialog.FileName;
         }
@@ -357,11 +357,11 @@ namespace DownloaderPlus
         private void ExportCsv_Click(object sender, RoutedEventArgs e)
         {
             if (tracks.Count == 0) { StatusText.Text = "Сначала импортируй плейлист."; return; }
-            var dialog = new SaveFileDialog { Filter = "CSV files (*.csv)|*.csv", FileName = SafeFileName(currentPlaylistName) + ".spotify.csv" };
+            var dialog = new SaveFileDialog { Filter = "CSV files (*.csv)|*.csv", DefaultExt = ".csv", AddExtension = true, FileName = SafeFileName(currentPlaylistName) + ".spotify.csv" };
             if (dialog.ShowDialog(this) != true) return;
-            var sb = new StringBuilder("Index,Title,Artists,Album,DurationMs,ISRC,SpotifyUrl\r\n");
+            var sb = new StringBuilder("Index,Title,Artists,Album,DurationMs,Duration,ISRC,SpotifyUrl\r\n");
             foreach (var t in tracks)
-                sb.Append(t.Index).Append(',').Append(Csv(t.Title)).Append(',').Append(Csv(t.Artists)).Append(',').Append(Csv(t.Album)).Append(',').Append(t.DurationMs).Append(',').Append(Csv(t.Isrc)).Append(',').Append(Csv(t.SpotifyUrl)).Append("\r\n");
+                sb.Append(t.Index).Append(',').Append(Csv(t.Title)).Append(',').Append(Csv(t.Artists)).Append(',').Append(Csv(t.Album)).Append(',').Append(t.DurationMs).Append(',').Append(Csv(t.DurationText)).Append(',').Append(Csv(t.Isrc).Append(',').Append(Csv(t.SpotifyUrl)).Append("\r\n");
             File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(true));
             StatusText.Text = "CSV экспортирован: " + dialog.FileName;
         }
