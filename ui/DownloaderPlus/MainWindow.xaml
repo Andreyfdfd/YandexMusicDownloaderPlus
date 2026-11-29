@@ -50,6 +50,12 @@
                             <TextBlock Text="Экспорт библиотеки" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="NavSpotify" Style="{StaticResource NavButton}" Click="NavSpotify_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="♫" Width="30" FontSize="18" Foreground="#4ADE80"/>
+                            <TextBlock Text="Import из Spotify" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="NavRecovery" Style="{StaticResource NavButton}" Click="NavRecovery_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="↻" Width="30" FontSize="19" Foreground="#6EE7B7"/>

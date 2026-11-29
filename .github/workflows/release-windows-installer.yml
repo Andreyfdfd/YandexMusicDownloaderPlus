@@ -7,6 +7,7 @@ on:
       - feature/backend-failover-and-library-export
       - feature/installer-in-place-upgrade
       - feature/multi-source-recovery
+      - feature/spotify-importer
       - feature/native-desktop-app
       - main
   pull_request:
@@ -14,6 +15,7 @@ on:
       - main
       - release/windows-installer-preview
       - feature/installer-in-place-upgrade
+      - feature/multi-source-recovery
   workflow_dispatch:
 
 permissions:

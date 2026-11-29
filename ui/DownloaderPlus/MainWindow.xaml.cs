@@ -164,6 +164,12 @@ namespace DownloaderPlus
             }
         }
 
+        private void NavSpotify_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new SpotifyImportWindow { Owner = this };
+            window.ShowDialog();
+        }
+
         private void NavDownload_Click(object sender, RoutedEventArgs e)
         {
             ShowPage(0, "Загрузка музыки", "Скачивай плейлисты и альбомы в свою музыкальную библиотеку.", NavDownload);
