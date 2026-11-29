@@ -55,7 +55,7 @@
                 <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="2*"/>
                 <DataGridTextColumn Header="Исполнители" Binding="{Binding Artists}" Width="2*"/>
                 <DataGridTextColumn Header="Альбом" Binding="{Binding Album}" Width="2*"/>
-                <DataGridTextColumn Header="Длительность" Binding="{Binding DurationText}" Width="110"/>
+                <DataGridTextColumn Header="Длительность" Binding="{Binding Duration}" Width="110"/>
                 <DataGridTextColumn Header="ISRC" Binding="{Binding Isrc}" Width="140"/>
                 <DataGridTemplateColumn Header="Spotify" Width="95">
                     <DataGridTemplateColumn.CellTemplate>
