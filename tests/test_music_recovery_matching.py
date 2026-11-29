@@ -17,6 +17,18 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(ranked[0].provider_id, "1")
         self.assertLess(live.score, exact.score)
 
+    def test_isrc_mismatch_penalizes_candidate(self):
+        query = TrackQuery("Song", "Artist", isrc="ISRC-A")
+        matching = Candidate("test", "1", "Song", "Artist", isrc="ISRC-A")
+        conflicting = Candidate("test", "2", "Song", "Artist", isrc="ISRC-B")
+        self.assertGreater(score_candidate(query, matching), score_candidate(query, conflicting))
+
+    def test_variant_tag_detection_uses_word_boundaries(self):
+        query = TrackQuery("Olive Song", "Artist")
+        ordinary = Candidate("test", "1", "Olive Song", "Artist")
+        tagged = Candidate("test", "2", "Olive Song Live", "Artist")
+        self.assertGreater(score_candidate(query, ordinary), score_candidate(query, tagged))
+
     def test_download_permission_is_separate_from_score(self):
         c = Candidate("test", "1", "Song", download_allowed=False, download_url="")
         score_candidate(TrackQuery("Song"), c)
