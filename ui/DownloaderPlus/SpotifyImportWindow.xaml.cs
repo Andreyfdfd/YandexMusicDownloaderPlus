@@ -353,6 +353,13 @@ namespace DownloaderPlus
             return urlMatch.Success ? urlMatch.Groups[1].Value : null;
         }
 
+        private void SpotifyLink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(e.Uri?.AbsoluteUri)) return;
+            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            e.Handled = true;
+        }
+
         private void Clear_Click(object sender, RoutedEventArgs e)
         {
             tracks.Clear();
