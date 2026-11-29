@@ -494,8 +494,8 @@ namespace DownloaderPlus
             var info = new ProcessStartInfo
             {
                 FileName = python,
-                Arguments = "-c " + QuoteArgument("import sys,runpy;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_module('tools.backends.music_recovery.search_cli',run_name='__main__')") +
-                    " " + QuoteArgument(applicationRoot) + " --title " + QuoteArgument(title) +
+                Arguments = "-c " + QuoteArgument("import os,sys,runpy;sys.path.insert(0,os.environ['YMDPLUS_APP_ROOT']);sys.argv=sys.argv[1:];runpy.run_module('tools.backends.music_recovery.search_cli',run_name='__main__')") +
+                    " --title " + QuoteArgument(title) +
                     " --artists " + QuoteArgument(artists) + " --album " + QuoteArgument(album),
                 WorkingDirectory = applicationRoot,
                 UseShellExecute = false,
@@ -505,6 +505,7 @@ namespace DownloaderPlus
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8
             };
+            info.EnvironmentVariables["YMDPLUS_APP_ROOT"] = moduleRoot;
             info.EnvironmentVariables["PYTHONPATH"] = moduleRoot;
             info.EnvironmentVariables["PYTHONUTF8"] = "1";
             SearchFailedSelectedButton.IsEnabled = false;
