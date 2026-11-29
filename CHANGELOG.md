@@ -65,3 +65,13 @@
 ## 0.1.0 — 2026-10-28
 
 - Initial repository snapshot of the Downloader Plus wrapper.
+
+
+## Unreleased — Spotify Importer preview
+
+- Added a standalone Spotify importer window to the WPF app.
+- OAuth Authorization Code with PKCE and Windows DPAPI-protected Client ID / refresh-token storage.
+- Imports playlist metadata when Spotify's API grants playlist-item access.
+- Exports imported tracks to JSON or CSV, preserving order and metadata.
+- No Spotify audio downloading or unofficial access methods.
+- Current Development Mode restrictions are documented; import of playlists not owned/co-authored by the authorized user may be unavailable.
