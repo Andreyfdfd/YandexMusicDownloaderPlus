@@ -361,7 +361,7 @@ namespace DownloaderPlus
             if (dialog.ShowDialog(this) != true) return;
             var sb = new StringBuilder("Index,Title,Artists,Album,DurationMs,Duration,ISRC,SpotifyUrl\r\n");
             foreach (var t in tracks)
-                sb.Append(t.Index).Append(',').Append(Csv(t.Title)).Append(',').Append(Csv(t.Artists)).Append(',').Append(Csv(t.Album)).Append(',').Append(t.DurationMs).Append(',').Append(Csv(t.DurationText)).Append(',').Append(Csv(t.Isrc).Append(',').Append(Csv(t.SpotifyUrl)).Append("\r\n");
+                sb.Append(t.Index).Append(',').Append(Csv(t.Title)).Append(',').Append(Csv(t.Artists)).Append(',').Append(Csv(t.Album)).Append(',').Append(t.DurationMs).Append(',').Append(Csv(t.DurationText)).Append(',').Append(Csv(t.Isrc)).Append(',').Append(Csv(t.SpotifyUrl)).Append("\r\n");
             File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(true));
             StatusText.Text = "CSV экспортирован: " + dialog.FileName;
         }
