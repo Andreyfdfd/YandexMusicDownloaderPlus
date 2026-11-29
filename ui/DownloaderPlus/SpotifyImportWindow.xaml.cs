@@ -210,11 +210,14 @@ namespace DownloaderPlus
                     if (response.StatusCode == HttpStatusCode.Unauthorized)
                     {
                         _accessToken = await RefreshAccessTokenAsync();
-                        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accessToken);
-                        using (var retry = await Http.SendAsync(request))
+                        using (var retryRequest = new HttpRequestMessage(HttpMethod.Get, url))
                         {
-                            body = await retry.Content.ReadAsStringAsync();
-                            if (!retry.IsSuccessStatusCode) throw ApiError(retry.StatusCode, body);
+                            retryRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accessToken);
+                            using (var retry = await Http.SendAsync(retryRequest))
+                            {
+                                body = await retry.Content.ReadAsStringAsync();
+                                if (!retry.IsSuccessStatusCode) throw ApiError(retry.StatusCode, body);
+                            }
                         }
                     }
                     else if (!response.IsSuccessStatusCode)
