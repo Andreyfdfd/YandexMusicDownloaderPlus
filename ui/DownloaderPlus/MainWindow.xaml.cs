@@ -555,7 +555,26 @@ namespace DownloaderPlus
         private static string QuoteArgument(string value)
         {
             value = value ?? "";
-            return "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\\\\") + "\"";
+            var result = new StringBuilder();
+            result.Append('"');
+            int slashes = 0;
+            foreach (char ch in value)
+            {
+                if (ch == '\\') { slashes++; continue; }
+                if (ch == '"')
+                {
+                    result.Append('\\', slashes * 2 + 1);
+                    result.Append('"');
+                    slashes = 0;
+                    continue;
+                }
+                result.Append('\\', slashes);
+                slashes = 0;
+                result.Append(ch);
+            }
+            result.Append('\\', slashes * 2);
+            result.Append('"');
+            return result.ToString();
         }
 
         private void BrowseMusic_Click(object sender, RoutedEventArgs e)
