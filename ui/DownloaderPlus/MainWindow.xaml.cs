@@ -473,14 +473,89 @@ namespace DownloaderPlus
             StartBackend("retry", settings.MusicPath, settings.MusicPath, selectedRun.FullPath);
         }
 
-        private void SearchFailedSelected_Click(object sender, RoutedEventArgs e)
+        private async void SearchFailedSelected_Click(object sender, RoutedEventArgs e)
         {
             var track = FailedTracksList.SelectedItem as FailedTrack;
             if (track == null) return;
-            string query = ((track.Artists ?? "") + " " + (track.TrackTitle ?? "") + " official music").Trim();
-            string url = "https://www.google.com/search?q=" + Uri.EscapeDataString(query);
-            try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
-            catch (Exception ex) { MessageBox.Show(this, "Не удалось открыть поиск: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            string title = (track.TrackTitle ?? "").Trim();
+            string artists = (track.Artists ?? "").Trim();
+            string album = (track.AlbumTitle ?? "").Trim();
+            string queryDisplay = (artists + " — " + title).Trim(' ', '—');
+            string python = Path.Combine(applicationRoot, "runtime", "python.exe");
+            string moduleRoot = applicationRoot;
+            if (!File.Exists(python))
+            {
+                MessageBox.Show(this, "Встроенный Python не найден. Установи актуальную сборку приложения.", "Поиск в каталогах", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var info = new ProcessStartInfo
+            {
+                FileName = python,
+                Arguments = "-m tools.backends.music_recovery.search_cli --title " + QuoteArgument(title) +
+                    " --artists " + QuoteArgument(artists) + " --album " + QuoteArgument(album),
+                WorkingDirectory = applicationRoot,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+            };
+            info.EnvironmentVariables["PYTHONPATH"] = moduleRoot;
+            info.EnvironmentVariables["PYTHONUTF8"] = "1";
+            SearchFailedSelectedButton.IsEnabled = false;
+            FailedTracksSummary.Text = "Поиск альтернативных каталогов: Jamendo и Audius…";
+            try
+            {
+                string stdout = "";
+                string stderr = "";
+                int exitCode = await Task.Run(() =>
+                {
+                    using (var process = new Process { StartInfo = info })
+                    {
+                        process.Start();
+                        var outTask = process.StandardOutput.ReadToEndAsync();
+                        var errTask = process.StandardError.ReadToEndAsync();
+                        if (!process.WaitForExit(60000))
+                        {
+                            try { process.Kill(); } catch { }
+                            throw new TimeoutException("Поиск превысил 60 секунд.");
+                        }
+                        stdout = outTask.Result;
+                        stderr = errTask.Result;
+                        return process.ExitCode;
+                    }
+                });
+                if (string.IsNullOrWhiteSpace(stdout))
+                    throw new InvalidOperationException(string.IsNullOrWhiteSpace(stderr) ? "Поисковый backend не вернул данные." : stderr.Trim());
+                var serializer = new DataContractJsonSerializer(typeof(RecoverySearchResponse));
+                RecoverySearchResponse response;
+                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(stdout)))
+                    response = serializer.ReadObject(stream) as RecoverySearchResponse;
+                if (response == null) throw new InvalidOperationException("Не удалось разобрать JSON-результат поиска.");
+                if (exitCode != 0 && (response.Results == null || response.Results.Count == 0))
+                    FailedTracksSummary.Text = "Каталоги не вернули кандидатов. " + (stderr ?? "");
+                else
+                    FailedTracksSummary.Text = "Найдено кандидатов: " + (response.Results == null ? 0 : response.Results.Count) + ".";
+                var dialog = new RecoverySearchWindow(queryDisplay, response) { Owner = this };
+                dialog.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Поиск альтернативных каталогов завершился ошибкой: " + ex.Message, "Поиск", MessageBoxButton.OK, MessageBoxImage.Warning);
+                FailedTracksSummary.Text = "Поиск не завершился: " + ex.Message;
+            }
+            finally
+            {
+                SearchFailedSelectedButton.IsEnabled = FailedTracksList.SelectedItem != null;
+            }
+        }
+
+        private static string QuoteArgument(string value)
+        {
+            value = value ?? "";
+            return "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\\\\") + "\"";
         }
 
         private void BrowseMusic_Click(object sender, RoutedEventArgs e)
