@@ -5,12 +5,14 @@ on:
     branches:
       - release/windows-installer-preview
       - feature/backend-failover-and-library-export
+      - feature/installer-in-place-upgrade
       - feature/native-desktop-app
       - main
   pull_request:
     branches:
       - main
       - release/windows-installer-preview
+      - feature/installer-in-place-upgrade
   workflow_dispatch:
 
 permissions:
