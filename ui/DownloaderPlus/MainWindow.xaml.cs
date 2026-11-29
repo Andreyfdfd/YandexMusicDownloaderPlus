@@ -492,7 +492,8 @@ namespace DownloaderPlus
             var info = new ProcessStartInfo
             {
                 FileName = python,
-                Arguments = "-m tools.backends.music_recovery.search_cli --title " + QuoteArgument(title) +
+                Arguments = "-c " + QuoteArgument("import sys,runpy;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_module('tools.backends.music_recovery.search_cli',run_name='__main__')") +
+                    " " + QuoteArgument(applicationRoot) + " --title " + QuoteArgument(title) +
                     " --artists " + QuoteArgument(artists) + " --album " + QuoteArgument(album),
                 WorkingDirectory = applicationRoot,
                 UseShellExecute = false,
