@@ -157,7 +157,7 @@ The draft `feature/multi-source-recovery` branch adds metadata candidate search 
 
 ## Spotify Importer (preview)
 
-A separate WPF window is available from the left navigation. The first implementation milestone imports playlist metadata only and exports it to JSON or CSV; it does not download Spotify audio and does not yet automatically map imported items to Yandex Music.
+A separate WPF window is available from the left navigation. The first implementation milestone is a preview of a user-initiated personal playlist metadata transfer. It imports playlist metadata and exports JSON/CSV files containing links back to Spotify; it does not download Spotify audio and does not yet automatically map imported items to Yandex Music. Use the export only as a transfer aid for your own local library, not as a standalone Spotify metadata catalogue.
 
 ### Setup
 
@@ -168,7 +168,7 @@ A separate WPF window is available from the left navigation. The first implement
 5. Press **Authorize Spotify** and approve the requested read-only playlist permissions in your browser.
 6. Paste a Spotify playlist link and import. Export the list to JSON or CSV when finished.
 
-OAuth uses Authorization Code with PKCE and a local loopback callback. Client ID and refresh token are encrypted with Windows DPAPI for the current Windows user. The access token stays in memory while the importer window is open. No Spotify credentials are committed to the repository.
+OAuth uses Authorization Code with PKCE and a local loopback callback. Client ID and refresh token are encrypted with Windows DPAPI for the current Windows user. The access token stays in memory while the importer window is open. The **Disconnect** button removes the stored refresh token. No Spotify credentials are committed to the repository.
 
 ### Current Spotify API restrictions
 
