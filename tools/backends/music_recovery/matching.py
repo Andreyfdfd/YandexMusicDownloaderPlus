@@ -8,7 +8,7 @@ _VARIANTS = {"live", "remix", "remastered", "instrumental", "karaoke", "cover", 
 
 def normalize(value):
     value = (value or "").casefold().replace("&", " and ")
-    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 
@@ -20,9 +20,8 @@ def _similarity(a, b):
 
 
 def _variants(value):
-    words = normalize(value).split()
-    joined = " ".join(words)
-    return {tag for tag in _VARIANTS if tag in joined}
+    joined = " " + " ".join(normalize(value).split()) + " "
+    return {tag for tag in _VARIANTS if " " + tag + " " in joined}
 
 
 def score_candidate(query: TrackQuery, candidate: Candidate):
@@ -45,7 +44,8 @@ def score_candidate(query: TrackQuery, candidate: Candidate):
             score += 17
             reasons.append("ISRC exact +17")
         else:
-            reasons.append("ISRC mismatch")
+            score -= 12
+            reasons.append("ISRC mismatch -12")
     if query.duration_seconds and candidate.duration_seconds:
         diff = abs(query.duration_seconds - candidate.duration_seconds)
         if diff <= 2:
